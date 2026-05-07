@@ -1,26 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'providers/auth_provider.dart';
-import 'providers/doctor_provider.dart';
-import 'providers/appointment_provider.dart';
-import 'utils/theme.dart';
-import 'screens/splash_screen.dart';
 
-void main() {
+import 'providers/api_appointment_provider.dart';
+import 'providers/api_auth_provider.dart';
+import 'screens/splash_screen.dart';
+import 'utils/theme.dart';
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const HospitalEasyApp());
+  
+  // Initialize API providers
+  final authProvider = ApiAuthProvider();
+  await authProvider.initialize();
+
+  final appointmentProvider = ApiAppointmentProvider();
+  await appointmentProvider.initialize();
+
+  runApp(
+    HospitalEasyApp(
+      authProvider: authProvider,
+      appointmentProvider: appointmentProvider,
+    ),
+  );
 }
 
 class HospitalEasyApp extends StatelessWidget {
-  const HospitalEasyApp({super.key});
+  final ApiAuthProvider authProvider;
+  final ApiAppointmentProvider appointmentProvider;
+
+  const HospitalEasyApp({
+    super.key,
+    required this.authProvider,
+    required this.appointmentProvider,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => DoctorProvider()),
-        ChangeNotifierProvider(create: (_) => AppointmentProvider()),
+        ChangeNotifierProvider.value(value: authProvider),
+        ChangeNotifierProvider.value(value: appointmentProvider),
       ],
       child: MaterialApp(
         title: 'HospitalEasy',

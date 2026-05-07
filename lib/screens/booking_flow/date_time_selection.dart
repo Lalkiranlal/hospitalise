@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../../providers/appointment_provider.dart';
+import 'package:provider/provider.dart';
+
+import '../../providers/api_appointment_provider.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_inputs.dart';
 import 'patient_details.dart';
@@ -16,7 +17,7 @@ class DateTimeSelectionScreen extends StatelessWidget {
         title: const Text('Select Date & Time'),
         centerTitle: true,
       ),
-      body: Consumer<AppointmentProvider>(
+      body: Consumer<ApiAppointmentProvider>(
         builder: (context, provider, child) {
           final doctor = provider.selectedDoctor;
           if (doctor == null) return const Center(child: Text('Please select a doctor first'));

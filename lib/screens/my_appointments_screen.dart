@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../providers/appointment_provider.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/api_appointment_provider.dart';
 import '../utils/constants.dart';
 import '../widgets/prescription_slip.dart';
 
@@ -26,7 +27,7 @@ class MyAppointmentsScreen extends StatelessWidget {
             unselectedLabelColor: AppColors.grey,
           ),
         ),
-        body: Consumer<AppointmentProvider>(
+        body: Consumer<ApiAppointmentProvider>(
           builder: (context, provider, child) {
             final appointments = provider.appointments;
             
@@ -99,7 +100,11 @@ class MyAppointmentsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAppointmentList(BuildContext context, AppointmentProvider provider, List<dynamic> list) {
+  Widget _buildAppointmentList(
+    BuildContext context,
+    ApiAppointmentProvider provider,
+    List<dynamic> list,
+  ) {
     if (list.isEmpty) {
       return Center(
         child: Column(
@@ -200,7 +205,11 @@ class MyAppointmentsScreen extends StatelessWidget {
     );
   }
 
-  void _showCancelDialog(BuildContext context, AppointmentProvider provider, String id) {
+  void _showCancelDialog(
+    BuildContext context,
+    ApiAppointmentProvider provider,
+    String id,
+  ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(

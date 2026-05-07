@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../providers/appointment_provider.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/api_appointment_provider.dart';
 import '../utils/constants.dart';
 import '../widgets/prescription_slip.dart';
 
@@ -25,7 +26,7 @@ class MedicalRecordsScreen extends StatelessWidget {
             unselectedLabelColor: AppColors.grey,
           ),
         ),
-        body: Consumer<AppointmentProvider>(
+        body: Consumer<ApiAppointmentProvider>(
           builder: (context, provider, child) {
             return TabBarView(
               children: [
@@ -39,8 +40,11 @@ class MedicalRecordsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPrescriptionsTab(BuildContext context, AppointmentProvider provider) {
-    final prescriptions = provider.prescriptions;
+  Widget _buildPrescriptionsTab(
+    BuildContext context,
+    ApiAppointmentProvider provider,
+  ) {
+    final prescriptions = provider.appointmentsWithPrescriptions;
 
     if (prescriptions.isEmpty) {
       return _buildEmptyState(
@@ -66,8 +70,12 @@ class MedicalRecordsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDocumentsTab(BuildContext context, AppointmentProvider provider) {
-    final documents = provider.documents;
+  Widget _buildDocumentsTab(
+    BuildContext context,
+    ApiAppointmentProvider provider,
+  ) {
+    // Simplified documents tab - use appointments with documents
+    final documents = provider.appointmentsWithDocuments;
 
     if (documents.isEmpty) {
       return _buildEmptyState(

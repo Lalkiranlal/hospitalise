@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
 import '../../models/appointment.dart';
-import '../../providers/appointment_provider.dart';
+import '../../providers/api_appointment_provider.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_inputs.dart';
 import 'success_screen.dart';
@@ -22,7 +23,10 @@ class _ReviewAppointmentScreenState extends State<ReviewAppointmentScreen> {
   void _handleConfirm() async {
     setState(() => _isBooking = true);
     try {
-      final appointment = await Provider.of<AppointmentProvider>(context, listen: false)
+      final appointment = await Provider.of<ApiAppointmentProvider>(
+        context,
+        listen: false,
+      )
           .confirmBooking(widget.patientDetails);
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
@@ -43,7 +47,7 @@ class _ReviewAppointmentScreenState extends State<ReviewAppointmentScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Review Appointment')),
-      body: Consumer<AppointmentProvider>(
+      body: Consumer<ApiAppointmentProvider>(
         builder: (context, provider, child) {
           final doctor = provider.selectedDoctor;
           final date = provider.selectedDate;

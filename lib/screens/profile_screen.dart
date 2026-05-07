@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/auth_provider.dart';
-import '../providers/appointment_provider.dart';
+
+import '../providers/api_appointment_provider.dart';
+import '../providers/api_auth_provider.dart';
 import '../utils/constants.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -9,7 +10,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<AuthProvider, AppointmentProvider>(
+    return Consumer2<ApiAuthProvider, ApiAppointmentProvider>(
       builder: (context, auth, appointment, child) {
         return Scaffold(
           appBar: AppBar(title: const Text('My Profile')),
@@ -22,17 +23,25 @@ class ProfileScreen extends StatelessWidget {
                   radius: 50,
                   backgroundColor: AppColors.primary,
                   child: Text(
-                    auth.userName?.substring(0, 1).toUpperCase() ?? 'U',
+                    (auth.currentPatient?.name ??
+                            auth.currentDoctor?.name ??
+                            'User')
+                        .substring(0, 1)
+                        .toUpperCase(),
                     style: const TextStyle(fontSize: 40, color: Colors.white, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.medium),
                 Text(
-                  auth.userName ?? 'User Name',
+                  auth.currentPatient?.name ??
+                      auth.currentDoctor?.name ??
+                      'User Name',
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 Text(
-                  auth.userEmail ?? 'email@example.com',
+                  auth.currentPatient?.email ??
+                      auth.currentDoctor?.email ??
+                      'email@example.com',
                   style: const TextStyle(color: AppColors.grey),
                 ),
                 const SizedBox(height: AppSpacing.extraLarge),

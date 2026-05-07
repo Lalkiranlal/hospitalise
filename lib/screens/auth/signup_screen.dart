@@ -1,7 +1,8 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:animate_do/animate_do.dart';
-import '../../providers/auth_provider.dart';
+
+import '../../providers/api_auth_provider.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_inputs.dart';
 import '../doctor_listing_screen.dart';
@@ -25,20 +26,42 @@ class _SignupScreenState extends State<SignupScreen> {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
       try {
-        await Provider.of<AuthProvider>(context, listen: false).signup(
-          _nameController.text,
-          _emailController.text,
-          _passwordController.text,
+        final authProvider = Provider.of<ApiAuthProvider>(
+          context,
+          listen: false,
         );
-        if (!mounted) return;
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const DoctorListingScreen()),
-          (route) => false,
+        final success = await authProvider.registerPatient(
+          name: _nameController.text,
+          email: _emailController.text,
+          password: _passwordController.text,
+          phone: '9876543210', // Default phone for now
+          age: '30', // Default age for now
         );
+        
+        if (success && mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const DoctorListingScreen()),
+            (route) => false,
+          );
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Signup failed: ${authProvider.error ?? "Unknown error"}',
+              ),
+            ),
+          );
+        }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Signup failed: $e')),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Signup failed: ${e.toString().replaceAll('Exception: ', '')}',
+              ),
+            ),
+          );
+        }
       } finally {
         if (mounted) setState(() => _isLoading = false);
       }

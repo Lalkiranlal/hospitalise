@@ -1,9 +1,11 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:animate_do/animate_do.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/appointment_provider.dart';
+
+import '../../providers/api_appointment_provider.dart';
+import '../../providers/api_auth_provider.dart';
 import '../../utils/constants.dart';
+import '../auth/login_screen.dart';
 import 'doctor_appointments_screen.dart';
 
 class DoctorDashboardScreen extends StatelessWidget {
@@ -11,12 +13,14 @@ class DoctorDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = Provider.of<AuthProvider>(context);
-    final doctor = authProvider.loggedDoctor;
-    final appointmentProvider = Provider.of<AppointmentProvider>(context);
+    final authProvider = Provider.of<ApiAuthProvider>(context);
+    final doctor = authProvider.currentDoctor;
+    final appointmentProvider = Provider.of<ApiAppointmentProvider>(context);
     
     final myAppointments = doctor != null 
-        ? appointmentProvider.getAppointmentsForDoctor(doctor.id)
+        ? appointmentProvider.appointments
+              .where((a) => a.doctor.id == doctor.id)
+              .toList()
         : [];
     
     final upcomingCount = myAppointments.where((a) => a.status == 'Upcoming').length;
@@ -27,9 +31,14 @@ class DoctorDashboardScreen extends StatelessWidget {
         title: const Text('Doctor Dashboard'),
         actions: [
           IconButton(
-            onPressed: () {
-              authProvider.logout();
-              Navigator.of(context).pushReplacementNamed('/login'); // Assuming route or push replacement
+            onPressed: () async {
+              await authProvider.logout();
+              if (context.mounted) {
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (route) => false,
+                );
+              }
             },
             icon: const Icon(Icons.logout),
           ),

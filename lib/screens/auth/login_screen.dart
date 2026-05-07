@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:animate_do/animate_do.dart';
-import '../../providers/auth_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:hospitaleasy/providers/auth_provider.dart';
+import 'package:provider/provider.dart';
+
+import '../../providers/api_auth_provider.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_inputs.dart';
-import '../doctor_listing_screen.dart';
 import '../doctor/doctor_dashboard_screen.dart';
+import '../doctor_listing_screen.dart';
 import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -26,30 +28,55 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
       try {
-        final authProvider = Provider.of<AuthProvider>(context, listen: false);
+        final authProvider = Provider.of<ApiAuthProvider>(
+          context,
+          listen: false,
+        );
+
+        bool success = false;
         if (_isDoctorMode) {
-          await authProvider.loginAsDoctor(
+          // Doctor login
+          success = await authProvider.loginAsDoctor(
             _emailController.text,
             _passwordController.text,
           );
-          if (!mounted) return;
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const DoctorDashboardScreen()),
-          );
+          if (success && !mounted) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => const DoctorDashboardScreen()),
+            );
+          }
         } else {
-          await authProvider.login(
+          // Patient login
+          success = await authProvider.loginAsPatient(
             _emailController.text,
             _passwordController.text,
           );
-          if (!mounted) return;
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const DoctorListingScreen()),
+          if (success && !mounted) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => const DoctorListingScreen()),
+            );
+          }
+        }
+
+        if (!success && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Login failed: ${authProvider.error ?? "Invalid credentials"}',
+              ),
+            ),
           );
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Login failed: ${e.toString().replaceAll('Exception: ', '')}')),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Login failed: ${e.toString().replaceAll('Exception: ', '')}',
+              ),
+            ),
+          );
+        }
       } finally {
         if (mounted) setState(() => _isLoading = false);
       }
@@ -168,7 +195,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       value: _isDoctorMode,
                       onChanged: (value) => setState(() => _isDoctorMode = value),
-                      activeColor: AppColors.secondary,
+                      activeThumbColor: AppColors.secondary,
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),

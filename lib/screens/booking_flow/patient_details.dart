@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+
 import '../../models/appointment.dart';
-import '../../providers/appointment_provider.dart';
+import '../../providers/api_appointment_provider.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_inputs.dart';
 import 'review_appointment.dart';
@@ -29,7 +30,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
     final XFile? photo = await _picker.pickImage(source: ImageSource.camera);
     if (photo != null) {
       if (!mounted) return;
-      Provider.of<AppointmentProvider>(
+      Provider.of<ApiAppointmentProvider>(
         context,
         listen: false,
       ).setPickedPhotoPath(photo.path);
@@ -40,7 +41,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
     FilePickerResult? result = await FilePicker.pickFiles();
     if (result != null) {
       if (!mounted) return;
-      Provider.of<AppointmentProvider>(
+      Provider.of<ApiAppointmentProvider>(
         context,
         listen: false,
       ).setPickedIdPath(result.files.single.path);
@@ -49,7 +50,10 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
 
   void _handleNext() {
     if (_formKey.currentState!.validate()) {
-      final provider = Provider.of<AppointmentProvider>(context, listen: false);
+      final provider = Provider.of<ApiAppointmentProvider>(
+        context,
+        listen: false,
+      );
       final details = PatientDetails(
         name: _nameController.text,
         age: _ageController.text,
@@ -139,7 +143,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.medium),
-                    Consumer<AppointmentProvider>(
+                    Consumer<ApiAppointmentProvider>(
                       builder: (context, provider, _) => Column(
                         children: [
                           _buildUploadSection(

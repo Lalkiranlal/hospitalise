@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/auth_provider.dart';
+
+import '../providers/api_auth_provider.dart';
 import '../utils/constants.dart';
 import 'auth/login_screen.dart';
 import 'doctor_listing_screen.dart';
@@ -24,9 +25,9 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(const Duration(seconds: 3));
     if (!mounted) return;
 
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final authProvider = Provider.of<ApiAuthProvider>(context, listen: false);
     
-    if (authProvider.isAuthenticated) {
+    if (authProvider.isLoggedIn) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const DoctorListingScreen()),
       );

@@ -1,15 +1,15 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:animate_do/animate_do.dart';
-import '../providers/doctor_provider.dart';
-import '../providers/appointment_provider.dart';
+
+import '../providers/api_appointment_provider.dart';
 import '../utils/constants.dart';
 import '../widgets/doctor_card.dart';
 import '../widgets/shimmer_loading.dart';
 import 'booking_flow/date_time_selection.dart';
+import 'medical_records_screen.dart';
 import 'my_appointments_screen.dart';
 import 'profile_screen.dart';
-import 'medical_records_screen.dart';
 
 class DoctorListingScreen extends StatefulWidget {
   const DoctorListingScreen({super.key});
@@ -85,7 +85,7 @@ class _HomeContent extends StatelessWidget {
           ),
         ],
       ),
-      body: Consumer<DoctorProvider>(
+      body: Consumer<ApiAppointmentProvider>(
         builder: (context, provider, child) {
           return Column(
             children: [
@@ -119,7 +119,7 @@ class _HomeContent extends StatelessWidget {
               ),
               const _SpecializationFilter(),
               Expanded(
-                child: provider.isLoading
+                child: provider.isLoadingDoctors
                     ? const ShimmerLoading()
                     : provider.doctors.isEmpty
                         ? _buildEmptyState()
@@ -133,7 +133,10 @@ class _HomeContent extends StatelessWidget {
                                 child: DoctorCard(
                                   doctor: doctor,
                                   onTap: () {
-                                    Provider.of<AppointmentProvider>(context, listen: false)
+                                Provider.of<ApiAppointmentProvider>(
+                                  context,
+                                  listen: false,
+                                )
                                         .selectDoctor(doctor);
                                     Navigator.push(
                                       context,
@@ -178,34 +181,22 @@ class _SpecializationFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DoctorProvider>(context);
-    final specializations = ['All', ...provider.specializations];
-
+    // Simplified specialization filter - just show "All" for now
     return SizedBox(
       height: 50,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
-        itemCount: specializations.length,
+        itemCount: 1,
         itemBuilder: (context, index) {
-          final isSelected = (provider.selectedSpecialization == null && index == 0) ||
-              (provider.selectedSpecialization == specializations[index]);
-
           return Padding(
             padding: const EdgeInsets.only(right: AppSpacing.small),
-            child: ChoiceChip(
-              label: Text(specializations[index]),
-              selected: isSelected,
+            child: FilterChip(
+              label: Text('All'),
+              selected: true,
               onSelected: (selected) {
-                provider.filterBySpecialization(index == 0 ? null : specializations[index]);
+                // No filtering for now - show all doctors
               },
-              selectedColor: AppColors.primary,
-              labelStyle: TextStyle(
-                color: isSelected ? AppColors.white : AppColors.textHeading,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              ),
-              showCheckmark: false,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
             ),
           );
         },
