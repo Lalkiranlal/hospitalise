@@ -11,6 +11,7 @@ import 'booking_flow/date_time_selection.dart';
 import 'medical_records_screen.dart';
 import 'my_appointments_screen.dart';
 import 'profile_screen.dart';
+import 'hospital_map_screen.dart';
 
 class DoctorListingScreen extends StatefulWidget {
   const DoctorListingScreen({super.key});
@@ -26,6 +27,7 @@ class _DoctorListingScreenState extends State<DoctorListingScreen> {
     const _HomeContent(),
     const MyAppointmentsScreen(),
     const MedicalRecordsScreen(),
+    const HospitalMapScreen(),
     const ProfileScreen(),
   ];
 
@@ -58,6 +60,11 @@ class _DoctorListingScreenState extends State<DoctorListingScreen> {
             label: 'Records',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.map_outlined),
+            activeIcon: Icon(Icons.map),
+            label: 'Map',
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.person_outline_rounded),
             activeIcon: Icon(Icons.person),
             label: 'Profile',
@@ -75,13 +82,16 @@ class _HomeContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Find Your Specialist', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Find Your Specialist',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.emergency_outlined, color: Colors.red),
+            icon: const Icon(Icons.phone, color: Colors.red),
             tooltip: 'Call Ambulance',
             onPressed: () async {
-              final Uri url = Uri.parse('tel:108');
+              final Uri url = Uri.parse('tel:+918137852521');
               if (await canLaunchUrl(url)) {
                 await launchUrl(url);
               } else {
@@ -139,33 +149,33 @@ class _HomeContent extends StatelessWidget {
                 child: provider.isLoadingDoctors
                     ? const ShimmerLoading()
                     : provider.doctors.isEmpty
-                        ? _buildEmptyState()
-                        : ListView.builder(
-                            padding: const EdgeInsets.all(AppSpacing.medium),
-                            itemCount: provider.doctors.length,
-                            itemBuilder: (context, index) {
-                              final doctor = provider.doctors[index];
-                              return FadeInUp(
-                                delay: Duration(milliseconds: 100 * index),
-                                child: DoctorCard(
-                                  doctor: doctor,
-                                  onTap: () {
+                    ? _buildEmptyState()
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(AppSpacing.medium),
+                        itemCount: provider.doctors.length,
+                        itemBuilder: (context, index) {
+                          final doctor = provider.doctors[index];
+                          return FadeInUp(
+                            delay: Duration(milliseconds: 100 * index),
+                            child: DoctorCard(
+                              doctor: doctor,
+                              onTap: () {
                                 Provider.of<ApiAppointmentProvider>(
                                   context,
                                   listen: false,
-                                )
-                                        .selectDoctor(doctor);
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => const DateTimeSelectionScreen(),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              );
-                            },
-                          ),
+                                ).selectDoctor(doctor);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const DateTimeSelectionScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      ),
               ),
             ],
           );
@@ -179,11 +189,19 @@ class _HomeContent extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.search_off_rounded, size: 80, color: AppColors.grey.withOpacity(0.5)),
+          Icon(
+            Icons.search_off_rounded,
+            size: 80,
+            color: AppColors.grey.withOpacity(0.5),
+          ),
           const SizedBox(height: AppSpacing.medium),
           const Text(
             'No doctors found',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textHeading),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textHeading,
+            ),
           ),
           const SizedBox(height: AppSpacing.extraSmall),
           const Text('Try adjusting your search or filter'),

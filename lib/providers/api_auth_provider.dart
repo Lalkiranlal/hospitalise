@@ -140,17 +140,21 @@ class ApiAuthProvider extends ChangeNotifier {
       return true;
     } catch (e) {
       print('API Error during patient login: $e. Falling back to dummy data.');
-      _currentUser = Patient(
-        id: 'dummy_patient_id',
-        name: 'Dummy Patient',
-        email: email,
-        phone: '+91 9876543210',
-        age: '30',
-        bloodGroup: 'O+',
-        address: 'Dummy Address',
-        emergencyContact: '1234567890',
-        createdAt: DateTime.now(),
-      );
+      try {
+        _currentUser = DummyDataService.registeredPatients.firstWhere((p) => p.email == email);
+      } catch (_) {
+        _currentUser = Patient(
+          id: 'dummy_patient_id',
+          name: 'Dummy Patient',
+          email: email,
+          phone: '+91 9876543210',
+          age: '30',
+          bloodGroup: 'O+',
+          address: 'Dummy Address',
+          emergencyContact: '1234567890',
+          createdAt: DateTime.now(),
+        );
+      }
       _isLoggedIn = true;
       _error = null;
       _isLoading = false;
@@ -191,8 +195,8 @@ class ApiAuthProvider extends ChangeNotifier {
       return true;
     } catch (e) {
       print('API Error during patient registration: $e. Falling back to dummy data.');
-      _currentUser = Patient(
-        id: 'dummy_patient_id',
+      Patient newPatient = Patient(
+        id: 'dummy_patient_${DateTime.now().millisecondsSinceEpoch}',
         name: name,
         email: email,
         phone: phone,
@@ -202,6 +206,8 @@ class ApiAuthProvider extends ChangeNotifier {
         emergencyContact: emergencyContact ?? '1234567890',
         createdAt: DateTime.now(),
       );
+      DummyDataService.registeredPatients.add(newPatient);
+      _currentUser = newPatient;
       _isLoggedIn = true;
       _error = null;
       _isLoading = false;

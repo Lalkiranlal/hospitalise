@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/appointment.dart';
 import '../../models/prescription.dart';
-import '../../providers/appointment_provider.dart';
+import '../../providers/api_appointment_provider.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_inputs.dart';
 import '../../widgets/prescription_slip.dart';
@@ -38,7 +38,7 @@ class _AddPrescriptionScreenState extends State<AddPrescriptionScreen> {
         date: DateTime.now(),
       );
 
-      Provider.of<AppointmentProvider>(context, listen: false)
+      Provider.of<ApiAppointmentProvider>(context, listen: false)
           .addPrescription(widget.appointment.id, prescription);
 
       ScaffoldMessenger.of(context).showSnackBar(

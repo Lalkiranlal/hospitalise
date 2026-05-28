@@ -102,8 +102,11 @@ class ApiAppointmentProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('API Error loading appointments: $e. Falling back to dummy data.');
-      // Empty or dummy appointments
-      _appointments = _appointments; // Retain existing if any, or leave empty
+      if (doctorId != null) {
+        _appointments = DummyDataService.appointments.where((a) => a.doctor.id == doctorId).toList();
+      } else {
+        _appointments = DummyDataService.appointments;
+      }
       _appointmentsError = null;
       _isLoadingAppointments = false;
       notifyListeners();
@@ -122,7 +125,7 @@ class ApiAppointmentProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('API Error loading prescriptions: $e. Falling back to dummy data.');
-      _prescriptions = _prescriptions;
+      _prescriptions = [];
       _prescriptionsError = null;
       _isLoadingPrescriptions = false;
       notifyListeners();
@@ -275,8 +278,17 @@ class ApiAppointmentProvider extends ChangeNotifier {
   }
 
   // Get appointments for specific doctor
-  List<Appointment> getAppointmentsForDoctor(String doctorId) {
-    return _appointments.where((a) => a.doctor.id == doctorId).toList();
+  List<Appointment> getAppointmentsForDoctor(String doctorId, {String? doctorEmail}) {
+    final cleanId = doctorId.trim().toLowerCase();
+    final cleanEmail = doctorEmail?.trim().toLowerCase();
+    return _appointments.where((a) {
+      final aDocId = a.doctor.id.trim().toLowerCase();
+      final aDocEmail = a.doctor.email?.trim().toLowerCase();
+      
+      if (aDocId == cleanId) return true;
+      if (cleanEmail != null && aDocEmail == cleanEmail) return true;
+      return false;
+    }).toList();
   }
 
   // Get available time slots (you might want to fetch this from API too)

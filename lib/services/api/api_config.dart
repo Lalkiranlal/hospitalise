@@ -1,6 +1,7 @@
 class ApiConfig {
-  static const String baseUrl = 'http://192.168.1.3:8000';
-  static const Duration timeout = Duration(seconds: 30);
+  // If using Android Emulator, use '10.0.2.2'. If using a physical device, use '10.75.161.160'.
+  static const String baseUrl = 'http://10.0.2.2:8000';
+  static const Duration timeout = Duration(seconds: 3);
   
   // Endpoints
   static const String authTest = '/api/auth/test';

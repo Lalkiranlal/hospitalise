@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/appointment_provider.dart';
+import '../../providers/api_auth_provider.dart';
+import '../../providers/api_appointment_provider.dart';
 import '../../utils/constants.dart';
 import '../../widgets/prescription_slip.dart';
 import 'add_prescription_screen.dart';
@@ -68,8 +68,8 @@ class DoctorAppointmentsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = Provider.of<AuthProvider>(context);
-    final doctor = authProvider.loggedDoctor;
+    final authProvider = Provider.of<ApiAuthProvider>(context);
+    final doctor = authProvider.currentDoctor;
     
     if (doctor == null) return const Scaffold(body: Center(child: Text('Not logged in')));
 
@@ -77,19 +77,47 @@ class DoctorAppointmentsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('My Scheduled Appointments'),
       ),
-      body: Consumer<AppointmentProvider>(
+      body: Consumer<ApiAppointmentProvider>(
         builder: (context, provider, child) {
-          final appointments = provider.getAppointmentsForDoctor(doctor.id);
+          final appointments = provider.getAppointmentsForDoctor(doctor.id, doctorEmail: doctor.email);
           
           if (appointments.isEmpty) {
             return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.calendar_today_outlined, size: 60, color: AppColors.grey.withOpacity(0.5)),
-                  const SizedBox(height: AppSpacing.medium),
-                  const Text('No appointments found', style: TextStyle(color: AppColors.grey)),
-                ],
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.large),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.calendar_today_outlined, size: 60, color: AppColors.grey.withOpacity(0.5)),
+                    const SizedBox(height: AppSpacing.medium),
+                    const Text('No appointments found', style: TextStyle(color: AppColors.grey, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: AppSpacing.large),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.medium),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade50,
+                        borderRadius: BorderRadius.circular(AppRadius.medium),
+                        border: Border.all(color: Colors.red.shade200),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('DIAGNOSTICS:', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                          const SizedBox(height: AppSpacing.small),
+                          Text('Logged-in Doctor ID: "${doctor.id}"'),
+                          Text('Logged-in Doctor Email: "${doctor.email}"'),
+                          Text('Total appointments in provider: ${provider.appointments.length}'),
+                          const SizedBox(height: AppSpacing.small),
+                          const Text('Appointments Detail:', style: TextStyle(fontWeight: FontWeight.bold)),
+                          ...provider.appointments.map((a) => Text(
+                            '- ID: ${a.id}, DocID: "${a.doctor.id}", DocEmail: "${a.doctor.email}", Match: ${a.doctor.id == doctor.id || a.doctor.email == doctor.email}',
+                            style: const TextStyle(fontSize: 12),
+                          )),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           }

@@ -40,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
             _emailController.text,
             _passwordController.text,
           );
-          if (success && !mounted) {
+          if (success && mounted) {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(builder: (_) => const DoctorDashboardScreen()),
             );
@@ -51,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
             _emailController.text,
             _passwordController.text,
           );
-          if (success && !mounted) {
+          if (success && mounted) {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(builder: (_) => const DoctorListingScreen()),
             );

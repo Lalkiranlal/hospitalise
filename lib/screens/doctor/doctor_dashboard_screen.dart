@@ -18,9 +18,7 @@ class DoctorDashboardScreen extends StatelessWidget {
     final appointmentProvider = Provider.of<ApiAppointmentProvider>(context);
     
     final myAppointments = doctor != null 
-        ? appointmentProvider.appointments
-              .where((a) => a.doctor.id == doctor.id)
-              .toList()
+        ? appointmentProvider.getAppointmentsForDoctor(doctor.id, doctorEmail: doctor.email)
         : [];
     
     final upcomingCount = myAppointments.where((a) => a.status == 'Upcoming').length;
