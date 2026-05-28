@@ -1,6 +1,7 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../providers/api_appointment_provider.dart';
 import '../utils/constants.dart';
@@ -76,6 +77,22 @@ class _HomeContent extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Find Your Specialist', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.emergency_outlined, color: Colors.red),
+            tooltip: 'Call Ambulance',
+            onPressed: () async {
+              final Uri url = Uri.parse('tel:108');
+              if (await canLaunchUrl(url)) {
+                await launchUrl(url);
+              } else {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Could not open phone app')),
+                  );
+                }
+              }
+            },
+          ),
           IconButton(
             icon: const Badge(
               label: Text('2'),

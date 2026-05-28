@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hospitaleasy/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/api_appointment_provider.dart';
@@ -16,10 +17,14 @@ void main() async {
   final appointmentProvider = ApiAppointmentProvider();
   await appointmentProvider.initialize();
 
+  // Initialize AuthProvider for guest functionality
+  final localAuthProvider = AuthProvider();
+
   runApp(
     HospitalEasyApp(
       authProvider: authProvider,
       appointmentProvider: appointmentProvider,
+      localAuthProvider: localAuthProvider,
     ),
   );
 }
@@ -27,11 +32,13 @@ void main() async {
 class HospitalEasyApp extends StatelessWidget {
   final ApiAuthProvider authProvider;
   final ApiAppointmentProvider appointmentProvider;
+  final AuthProvider localAuthProvider;
 
   const HospitalEasyApp({
     super.key,
     required this.authProvider,
     required this.appointmentProvider,
+    required this.localAuthProvider,
   });
 
   @override
@@ -40,6 +47,7 @@ class HospitalEasyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider.value(value: appointmentProvider),
+        ChangeNotifierProvider.value(value: localAuthProvider),
       ],
       child: MaterialApp(
         title: 'HospitalEasy',
